@@ -24,7 +24,7 @@ import logging
 from decimal import Decimal
 from typing import Any, Iterable, Mapping, Type
 
-from ...trading.types import Fill, Order, OrderRequest, OrderType
+from ...trading.types import LEGACY_CLIP_TAKER, Fill, Order, OrderRequest, OrderType
 from .base import Child, Context, ManagedOrder, State, now_ms
 
 log = logging.getLogger("synpath.engine.orders")
@@ -211,7 +211,8 @@ class ManagedOrders:
         """Bring back every parent that was still live, after a restart."""
         restored = 0
         for snapshot in await self.engine.journal.managed(states=("waiting", "working", "cancelling")):
-            cls = REGISTRY.get(snapshot.get("kind", ""))
+            kind = snapshot.get("kind", "")
+            cls = REGISTRY.get("clip_taker" if kind == LEGACY_CLIP_TAKER else kind)
             if cls is None:
                 log.warning("synpath.engine.orders: no implementation for %s; leaving %s alone",
                             snapshot.get("kind"), snapshot.get("id"))

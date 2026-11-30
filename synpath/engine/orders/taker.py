@@ -9,7 +9,7 @@ protection price or when `max_slippage` from the first touch is spent. What
 it cannot buy within that range it reports unfilled, because the alternative
 is paying any price at all.
 
-**Smart taker** is the same walk with patience: clips of `clip` contracts,
+**Clip taker** is the same walk with patience: clips of `clip` contracts,
 `interval_s` apart, up to `limit`. It exists because taking two hundred
 contracts in one clip pays for depth that would have refilled in thirty
 seconds. Between clips it does nothing, which is the point; if the market
@@ -133,11 +133,11 @@ class MarketOrder(_Taker):
 
 
 @register
-class SmartTaker(_Taker):
+class ClipTaker(_Taker):
     """`params`: `clip`, `interval_s`, `limit`, `max_slippage`, `expires_s`."""
 
-    kind = "smart_taker"
-    order_type = OrderType.SMART_TAKER
+    kind = "clip_taker"
+    order_type = OrderType.CLIP_TAKER
 
     def __init__(self, *args: Any, **kwargs: Any):
         super().__init__(*args, **kwargs)

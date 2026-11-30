@@ -553,10 +553,10 @@ class TestTaker:
         assert managed.filled == D("6"), "0.42 and 0.44 are inside 0.45; 0.60 is not"
         assert managed.state in ("done", "canceled") and "unfilled" in managed.detail
 
-    async def test_a_smart_taker_clips_over_time(self, setup):
+    async def test_a_clip_taker_clips_over_time(self, setup):
         engine, paper, clock = setup
         book(paper, engine, bids=[], asks=[(D("0.42"), D("100"))])
-        parent = await engine.submit(request(quantity=D("10"), type=OrderType.SMART_TAKER,
+        parent = await engine.submit(request(quantity=D("10"), type=OrderType.CLIP_TAKER,
                                              params={"clip": "4", "interval_s": 5, "limit": "0.45"}))
         await paper.deliver()
         managed = engine.orders.get(parent.id)
@@ -573,10 +573,10 @@ class TestTaker:
         await paper.deliver()
         assert managed.filled == D("10") and managed.state == "done"
 
-    async def test_a_smart_taker_waits_rather_than_paying_up(self, setup):
+    async def test_a_clip_taker_waits_rather_than_paying_up(self, setup):
         engine, paper, clock = setup
         book(paper, engine, bids=[], asks=[(D("0.60"), D("100"))])
-        parent = await engine.submit(request(quantity=D("10"), type=OrderType.SMART_TAKER,
+        parent = await engine.submit(request(quantity=D("10"), type=OrderType.CLIP_TAKER,
                                              params={"clip": "5", "interval_s": 1, "limit": "0.45"}))
         managed = engine.orders.get(parent.id)
         assert managed.filled == D("0") and managed.state == "working"
@@ -585,6 +585,10 @@ class TestTaker:
         await engine.orders.on_timer()
         await paper.deliver()
         assert managed.filled == D("5")
+
+    def test_an_order_journaled_under_the_clip_takers_earlier_name_still_loads(self):
+        from synpath.trading.types import LEGACY_CLIP_TAKER
+        assert OrderType(LEGACY_CLIP_TAKER) is OrderType.CLIP_TAKER
 
 
 # ---------------------------------------------------------------------------

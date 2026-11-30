@@ -105,7 +105,7 @@ ledger's alone.
 | `bracket` | `entry`, `take_profit`, `stop_loss` | protects what the entry fills, as it fills |
 | `twap` | `window_s`, `slices`, `style`, `limit`, `finish` | slices across a window by the clock, patient or aggressive |
 | `peg` | `reference`, `offset`, `min_stay_s`, `level_cap`, `min_price`, `max_price` | follows the touch, with a minimum stay and a cap on how far it chases |
-| `smart_taker` | `clip`, `interval_s`, `limit`, `max_slippage`, `expires_s` | takes in clips over time, inside a price bound |
+| `clip_taker` | `clip`, `interval_s`, `limit`, `max_slippage`, `expires_s` | takes in clips over time, inside a price bound |
 | `market` with `params={"walk": True}` | `max_slippage`, `limit` | walks the book now, level by level, inside the bound |
 
 ### Stops
