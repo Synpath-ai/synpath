@@ -71,8 +71,17 @@ class OrderType(str, Enum):
     BRACKET = "bracket"
     TWAP = "twap"
     PEG = "peg"
-    SMART_TAKER = "smart_taker"
+    CLIP_TAKER = "clip_taker"
     RFQ_TAKER = "rfq_taker"
+
+    @classmethod
+    def _missing_(cls, value: object) -> "OrderType | None":
+        # Orders journaled before the clip taker's rename still load.
+        return cls.CLIP_TAKER if value == LEGACY_CLIP_TAKER else None
+
+
+# The clip taker's earlier wire name, read from old journals only, never written.
+LEGACY_CLIP_TAKER = "smart_taker"
 
 
 VENUE_ORDER_TYPES = frozenset({OrderType.LIMIT, OrderType.MARKET})

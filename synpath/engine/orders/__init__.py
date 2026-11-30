@@ -2,7 +2,7 @@
 
 Stops (market, limit, trailing), icebergs, one-cancels-the-other and
 brackets, TWAP, pegs, and the two taking types: an engine-held market order
-that walks the book inside a price bound, and a smart taker that does it in
+that walks the book inside a price bound, and a clip taker that does it in
 clips over time. Day is not here: it is rewritten to a venue-held GTD at the
 session end, because an expiry must outlive the process (`day.py`).
 
@@ -32,11 +32,11 @@ from .oco import OCO, Bracket
 from .peg import Peg
 from .routed import RoutedLimit
 from .stop import StopLimit, StopMarket, TrailingStop
-from .taker import MarketOrder, SmartTaker
+from .taker import MarketOrder, ClipTaker
 from .twap import TWAP
 
 __all__ = [
     "ManagedOrder", "ManagedOrders", "Context", "Child", "State", "register", "REGISTRY",
     "StopMarket", "StopLimit", "TrailingStop", "Iceberg", "OCO", "Bracket", "TWAP", "Peg",
-    "MarketOrder", "SmartTaker", "as_gtd", "session_expiry",
+    "MarketOrder", "ClipTaker", "as_gtd", "session_expiry",
 ]
