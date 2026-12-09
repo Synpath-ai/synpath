@@ -506,16 +506,17 @@ class PaperVenue(TradingExchange):
     # -- reporting ------------------------------------------------------------
 
     def settle(self, market_id: str, *, yes_wins: bool) -> Decimal:
-        """Resolve a market: pay the holders and flatten the position. The
-        position is signed on the YES leg: a long is paid the face value if
-        YES wins, a short (NO held) if it does not."""
+        """Resolve a market and flatten the signed YES position.
+
+        `_fill` books cash on the signed YES leg (`-price * qty` on BUY and
+        `+price * qty` on SELL), so at resolution each signed YES contract
+        settles at `face_value` when YES wins (crediting longs, debiting
+        shorts) and `0` when YES loses, matching `Ledger.settle`.
+        """
         contracts = self.positions_held.get(market_id, ZERO)
         if contracts == 0:
             return ZERO
-        if contracts > 0:
-            proceeds = (self.face_value if yes_wins else ZERO) * contracts
-        else:
-            proceeds = (ZERO if yes_wins else self.face_value) * -contracts
+        proceeds = (self.face_value if yes_wins else ZERO) * contracts
         self.cash += proceeds
         self.positions_held[market_id] = ZERO
         return proceeds
