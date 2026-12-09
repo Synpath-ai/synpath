@@ -592,6 +592,36 @@ class TestPaper:
         order = await paper.create_order(request(price=D("0.44"), quantity=D("10"), post_only=True))
         assert order.filled == D("0") and order.status == OrderStatus.CANCELED
 
+    @pytest.mark.parametrize("side,yes_wins,expected_delta,expected_net_pnl", [
+        (Side.BUY, True, D("10"), D("6.00")),
+        (Side.BUY, False, D("0"), D("-4.00")),
+        (Side.SELL, True, D("-10"), D("-6.00")),
+        (Side.SELL, False, D("0"), D("4.00")),
+    ])
+    async def test_settlement_matches_ledger_realized_pnl_for_long_and_short(
+        self, side, yes_wins, expected_delta, expected_net_pnl
+    ):
+        paper = PaperVenue(venue="kalshi", cash=D("10000"))
+        paper.set_book("kalshi:KX-A", bids=[(D("0.40"), D("100"))], asks=[(D("0.40"), D("100"))])
+        ledger = Ledger()
+
+        order = await paper.create_order(request(side=side, price=D("0.40"), quantity=D("10")))
+        assert order.filled == D("10")
+        for fill in paper.fills:
+            ledger.apply_fill(fill)
+
+        settlement_delta = paper.settle("kalshi:KX-A", yes_wins=yes_wins)
+        ledger.apply_settlement(
+            Settlement(venue="kalshi", market_id="kalshi:KX-A", result="yes" if yes_wins else "no")
+        )
+
+        assert settlement_delta == expected_delta
+        assert paper.positions_held["kalshi:KX-A"] == D("0")
+        assert await paper.fetch_positions() == []
+        assert paper.cash - paper.start_cash == expected_net_pnl
+        assert paper.cash - paper.start_cash == ledger.total().realized
+        assert paper.equity == paper.cash
+
     async def test_a_week_of_paper_trading_on_an_accelerated_clock(self, journal_path):
         """Seven days of a mean-reverting strategy: the engine, the journal,
         the risk rules and the ledger all run, only the clock is fake."""
